@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 rerun.csv
 rerun_mip.csv
+rerun_grids.csv
+rerun_chains.csv

@@ -22,7 +22,16 @@ def brute(edges):
             avoid = max(x for x, m, _ in values if i not in m)
             deleted = max(x for x, _, S in values if u not in S and v not in S)
             all_tau[i].append(avoid - deleted)
-    return [(min(vals), max(vals)) for vals in all_tau]
+    # Independent zero-query test. Use doubled midpoints to avoid floats.
+    pairs = [(min(vals), max(vals)) for vals in all_tau]
+    chosen, _ = max(matchings, key=lambda x: sum(edges[i][2] + edges[i][3]
+                                                 for i in x[0]))
+    adverse = [lo if i in chosen else hi
+               for i, (_, _, lo, hi) in enumerate(edges)]
+    holds = (sum(adverse[i] for i in chosen) ==
+             max(sum(adverse[i] for i in m) for m, _ in matchings))
+    assert holds == (not mandatory(edges, pairs))
+    return pairs
 
 
 def branches(edges, base, links):
@@ -93,6 +102,7 @@ def run():
             g.append((u, v, lo, hi))
         test(g, base, links, bip=bip, frac=frac)
     print("Graph checks:", counts, flush=True)
+    print("Midpoint and adverse-scenario checks:", counts["profiles"])
     # Positive multisets, one canonical ordering for each.
     cases = corners = 0
     for r in range(1, 5):

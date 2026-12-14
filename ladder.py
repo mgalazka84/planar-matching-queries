@@ -3,6 +3,7 @@
 
 """Planar reduction from PARTITION. Standard library only."""
 from itertools import product
+from width import verify_layout
 
 
 def instance(a, p=1, reverse=False):
@@ -56,30 +57,6 @@ def instance(a, p=1, reverse=False):
     C = 1 + sum(hi for u, v, lo, hi in arcs)
     edges = [(u, v, lo+C, hi+C) for u, v, lo, hi in arcs]
     return edges, order, rails, special, C
-
-
-def frontier(edges, order, smooth=False):
-    """Size of largest prefix frontier. Optionally suppress degree-two ears."""
-    adj = {v: set() for v in order}
-    for u, v, _, _ in edges:
-        assert u[-1] != v[-1] and u not in adj[v]
-        adj[u].add(v)
-        adj[v].add(u)
-    assert max(map(len, adj.values())) <= 3 and len(adj) == len(order)
-    if smooth:
-        for v in order:
-            if (v[0], v[-1]) in [('X', '-'), ('Y', '+')]:
-                x, y = adj.pop(v)
-                adj[x].remove(v)
-                adj[y].remove(v)
-                adj[x].add(y)
-                adj[y].add(x)
-    left, bound = set(), 0
-    for v in order:
-        if v in adj:
-            left.add(v)
-            bound = max(bound, sum(bool(adj[x] - left) for x in left))
-    return bound
 
 
 def matching_scores(edges, order, target):
@@ -140,7 +117,7 @@ def check(a, p=1, reverse=False):
     r = len(a)
     length = 2 if reverse else p
     assert (len(order), len(edges)) == (8*r+2*length+2, 11*r+2*length+4)
-    assert frontier(edges, order) <= 6 and frontier(edges, order, True) <= 5
+    verify_layout(edges, order, r, length)
     scale = 2 if reverse else p+1
     weights = [lo for _, _, lo, _ in edges]
     # The upper and lower rails use symmetric witnesses.

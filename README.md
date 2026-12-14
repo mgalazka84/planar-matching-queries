@@ -4,21 +4,25 @@
 
 Which edge weights must be revealed before a planner can select a maximum-weight matching that remains optimal under every completion of the unknown intervals?
 
-This repository accompanies the manuscript of the same title. It contains two exact algorithms, tests of the planar construction, benchmarking code and the data behind Table 1. All instances are generated locally.
+This repository accompanies the manuscript of the same title. It contains two exact algorithms, tests of the planar construction, benchmarking code and the data behind the numerical comparison (Table 2). All instances are generated locally.
 
 ## Reproduce the checks
 
-Use Python 3.12.16 or a compatible version. The first three scripts need only the standard library. Run them from the repository root with assertions enabled.
+Use Python 3.12.16 or a compatible version. The checks below need only the standard library. Run them from the repository root with assertions enabled.
 
 ```sh
 git clone https://github.com/mgalazka84/planar-matching-queries.git
 cd planar-matching-queries
 python thresholds.py
 python ladder.py
+python width.py
 python verify.py
+python extra.py --chains > rerun_chains.csv
 ```
 
-The expected output is recorded in [verify_output.txt](verify_output.txt). The deterministic small-graph checks compare 2,411 pairs of thresholds on 560 instances. A separate set of tests uses 327 reduction graphs and 56,676 endpoint assignments of the rail variables. This finite check is independent of the mathematical proof. It does not certify every graph or every implementation detail.
+The expected output of verify.py is recorded in [verify_output.txt](verify_output.txt). The deterministic small-graph checks compare 2,411 pairs of thresholds on 560 instances. The same 560 instances also test whether the midpoint solution survives its adverse scenario, comparing the result to emptiness of the mandatory set. A separate set of tests uses 327 reduction graphs and 56,676 endpoint assignments of the rail variables. This finite check is independent of the mathematical proof. It does not certify every graph or every implementation detail.
+
+The two chain examples have three items. For lengths 1, 3, 8, 16 and 32 the optima are 7, 9, 14, 22 and 38 on (1, 2, 3) and always 6 on (2, 2, 2). Compare rerun_chains.csv with [chains.csv](chains.csv). The last two columns subtract the translation C from the thresholds of a chain edge. Every chain edge is checked.
 
 ## Reproduce the timings
 
@@ -28,9 +32,10 @@ For the timings, install the two packages listed in requirements.txt in a clean 
 python -m pip install -r requirements.txt
 python benchmark.py > rerun.csv
 python mip.py > rerun_mip.csv
+OPENBLAS_NUM_THREADS=1 python extra.py --grids > rerun_grids.csv
 ```
 
-The measured CPU times in milliseconds depend on the machine, solver and system load. The graph parameters, scenario counts and optimum query counts should agree with results.csv. The integer algorithms compare all thresholds with each other for every case where both apply. In mip.py all objective values are compared to exact integer answers within 1e-6. HiGHS runs in floating point. Its answers do not enter any proof.
+The measured CPU times in milliseconds depend on the machine, solver and system load. The graph parameters, scenario counts and optimum query counts should agree with [results.csv](results.csv) and [grids.csv](grids.csv). The last command uses POSIX shell syntax. On Windows set OPENBLAS_NUM_THREADS to 1 in the environment first, then run the Python part. The supplied bags and edge locations are built before timing. Timed runs include message creation and both passes. The integer algorithms compare all thresholds with each other for every case where both apply. In mip.py all objective values are compared to exact integer answers within 1e-6. HiGHS runs in floating point. Its answers do not enter any proof.
 
 ## Using the reference solver
 
@@ -54,12 +59,18 @@ The profiles method accepts integers and exact fractions (fractions.Fraction). T
 ## Files and scope
 
 - [thresholds.py](thresholds.py) implements the two message algorithms in Sections 5 and 6. One implementation uses normalized matching values, the other uses vertex prices for bipartite graphs.
-- [ladder.py](ladder.py) builds the paired-rail reduction and the reverse test of Corollary 4.3. It checks size, degree, bipartition, prefix frontiers and the numerical gap with an independent constrained matching sweep. Planarity is justified by the embedding in the article. Its frontier checker emphasizes clarity and recomputes sets on small graphs.
+- [ladder.py](ladder.py) builds the paired-rail reduction and the reverse test of Corollary 4.3. An independent constrained matching sweep checks the numerical gap and rail witnesses. Planarity is justified by the embedding in the article.
+- [width.py](width.py) verifies the size-five frontier bound, including the three local vertices after inserting the output copy of Y. It also checks branch-set connectivity and the exact quotient for the line graph of the prism when there are at least four stages. Its stand-alone run uses 120 graphs (1 through 20 stages, chain lengths 1, 2, 3, 4, 16 and 32). The proof of the matching width lower bound in Lemma 4.2 is independent of these checks.
+- [extra.py](extra.py) checks every individual chain threshold using all 64 rail corners and the two common extremes of the other chain profits. For three-row grids of 4, 6, 8 and 10 columns it times both message algorithms after checking the grid generator against the two-row implementation. We report only completed series. An exploratory grid run was stopped at 3 by 12 before three repetitions were recorded for that size.
 - [verify.py](verify.py) compares against direct enumeration and tests the reduction. The seed used for small graph data is 260186. The rail cases use all nondecreasing positive sequences of length 1 through 4 with entries at most 6 and even total.
 - [benchmark.py](benchmark.py) constructs the grids and path squares and times the message algorithms and a vectorized matching-corner enumeration. The enumeration backend is only for the small reported cases and uses checked limits on bit masks and integer ranges. Empty cells in results.csv mean that a method was not run. The last five lines vary the endpoint bound W.
 - [mip.py](mip.py) solves the two mixed-integer models per grid edge in equation (17). mip.csv records the four completed grid sizes. A separate exploratory run at 32 columns was stopped before the three repetitions finished. It is excluded from the script's default cases and from the timing data.
 - [results.csv](results.csv) and mip.csv contain medians of three process CPU times in milliseconds after warm-up. The recorded machine reported an AMD EPYC 9V74 CPU. The measurements are specific to these inputs and this machine.
 - [verify_output.txt](verify_output.txt) is the reference transcript. Run `sha256sum -c SHA256SUMS` from the repository root to verify the source and data files.
+
+## License
+
+The code, documentation and example data in this repository are provided under the [MIT License](LICENSE).
 
 ## Disclosure
 
