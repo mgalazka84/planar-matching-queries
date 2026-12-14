@@ -1,0 +1,3 @@
+Graph checks: {'profiles': 560, 'prices': 376, 'fractions': 60, 'threshold_pairs': 2411}
+Reduction checks: 327 graphs, 56676 rail corners
+Endpoint equality check: passed
