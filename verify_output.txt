@@ -2,3 +2,4 @@ Graph checks: {'profiles': 560, 'prices': 376, 'fractions': 60, 'threshold_pairs
 Midpoint and adverse-scenario checks: 560
 Reduction checks: 327 graphs, 56676 rail corners
 Endpoint equality check: passed
+Layout checks: 120 graphs, including 102 prism minors

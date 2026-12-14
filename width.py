@@ -6,6 +6,7 @@ from itertools import combinations
 
 
 def verify_layout(edges, order, r, length):
+    """Check the layout and return whether the prism minor was checked."""
     rank = {v: i for i, v in enumerate(order)}
     assert len(rank) == len(order)
     adj = {v: set() for v in order}
@@ -35,6 +36,8 @@ def verify_layout(edges, order, r, length):
     assert not front and max(sizes) == 5
     if r >= 4:
         verify_minor(edges, adj, r)
+        return True
+    return False
 
 
 def verify_minor(edges, adj, r):
@@ -78,11 +81,21 @@ def verify_minor(edges, adj, r):
     assert quotient == expected and len(expected) == 6*r
 
 
-if __name__ == '__main__':
+def run_layout_checks():
+    """Test all 20 stage counts and six chain lengths in Section 7.1."""
     from ladder import instance
+    if not __debug__:
+        raise RuntimeError("Run without -O so that all assertions are enabled")
+    graphs = minors = 0
     for r in range(1, 21):
         for p in (1, 2, 3, 4, 16, 32):
             edges, order, *_ = instance([2]*r, p)
-            verify_layout(edges, order, r, p)
-    print("Layout checks: 120 graphs, including 102 prism minors")
+            if verify_layout(edges, order, r, p):
+                minors += 1
+            graphs += 1
+    assert (graphs, minors) == (120, 102)
+    print(f"Layout checks: {graphs} graphs, including {minors} prism minors")
 
+
+if __name__ == '__main__':
+    run_layout_checks()

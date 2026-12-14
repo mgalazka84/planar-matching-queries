@@ -7,6 +7,7 @@ from fractions import Fraction
 from random import Random
 from thresholds import solve, mandatory
 from ladder import check
+from width import run_layout_checks
 
 
 def brute(edges):
@@ -119,6 +120,7 @@ def run():
     pairs = solve(g, [[0, 1, 2], [3, 4, 5]], [(0, 1)], [0, 0, 1, 1])
     assert mandatory(g, pairs) == []
     print("Endpoint equality check: passed")
+    run_layout_checks()
 
 
 if __name__ == '__main__':
